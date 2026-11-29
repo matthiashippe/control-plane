@@ -93,6 +93,19 @@ nächsten Bericht nach `dev` kommt.
       Prüfung: `git diff --diff-filter=D --name-only $(git merge-base origin/dev HEAD) HEAD -- test goals | wc -l` muss 0 ausgeben.
 - [x] `check` ist grün.
       Prüfung: `PATH=/usr/bin:$PATH node scripts/check.mjs` muss Exit-Code 0 haben.
+- [ ] Ein Betrag in Markdown-Hervorhebung direkt um den Betrag (`**…**`, `__…__`, Backticks) zählt wie derselbe Betrag ohne
+      Hervorhebung, mit und ohne Kundenmuster; die Ausnahme hinter einem benannten Test (`.test.ts` (…)) und die Maske `*.**` bleiben,
+      die neuen Treffer waren vor der Änderung rot (Kritik Tech Lead, 2026-11-29).
+      MVP: Funktion, weil `AMOUNT` heute keinen Betrag direkt hinter `*` erkennt und Backticks vor dem Betrag jedes `… über $` brechen:
+      „Kunde 2 zahlte **20 USD**.“ und „Es kam eine Aufladung über **3,21 USD** an.“ gaben in einer Kopie des Tests am Kopf `d14463a`
+      je `[]` aus, und die Berichte unter `docs/kunden/` und `goals/kunden/` setzen Beträge fett und in Backticks. Eine Kopie, die nur
+      die Zeichen direkt um den Betrag entfernt, meldete im Scan über die echten Dateien nichts; wer alle Backticks des Absatzes
+      entfernt, bricht die Ausnahme hinter `.test.ts` und trifft `goals/kunden/05-warum-kunde-1-nach-unserer-402-nicht-auflaedt.md:124`.
+      Prüfung: `PATH=/usr/bin:$PATH pnpm -s vitest run test/no-customer-revenue.test.ts` muss Exit-Code 0 haben.
+      Prüfung: `f=test/no-customer-revenue.test.ts; for t in 'Kunde 2 zahlte **20 USD**.' 'Kunde 4 gab __7 USD__ aus.' 'Es kam eine Aufladung über **3,21 USD** an.'; do grep -F "$t" "$f" | grep -qF 'toEqual([1])' || echo "kein Treffer: $t"; done` muss nichts ausgeben.
+      Prüfung: `grep -P 'Es kam eine Aufladung über \x603,21 USD\x60 an\.' test/no-customer-revenue.test.ts | grep -cF 'toEqual([1])'` muss genau 1 ausgeben.
+      Prüfung: `grep -F 'Bonus auf jede Aufladung über **5 USD**' test/no-customer-revenue.test.ts | grep -cF 'toEqual([])'` muss genau 1 ausgeben.
+      Prüfung: `PATH=/usr/bin:$PATH pnpm -s vitest run test/no-customer-revenue.test.ts -t 'finds no amount of a single customer in the reports about customers'` muss Exit-Code 0 haben.
 - [ ] goal-verifier PASS (K und B)
 
 ## Acceptance Criteria
