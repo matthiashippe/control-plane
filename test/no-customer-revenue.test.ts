@@ -10,8 +10,8 @@
  * up to the next blank line) is one unit, so a line break between "Kunde 1" and the amount does not
  * hide it. Totals over three or more customers and fixed amounts of the product stay allowed, but only
  * through the context directly around the amount; there is no exception for a file or a line. One single
- * payment ("eine Zahlung über") and a total without a count of three or more payers count even when the
- * paragraph names no customer.
+ * payment ("eine Zahlung über", "einer Aufladung von", "der einzigen Überweisung in Höhe von") and a total
+ * without a count of three or more payers count even when the paragraph names no customer.
  * The failure names file and line, never the amount.
  */
 import { describe, expect, it } from "vitest";
@@ -94,11 +94,22 @@ const TOTAL_COUNT = new RegExp(
  * two payers or addresses. Such an amount belongs to one customer even when the paragraph names no customer
  * and even behind `über`, so it always counts.
  */
-const SINGLE_BEFORE: readonly RegExp[] = [
-  /(?<![\p{N}.,])1 über $/u,
-  // "eine Zahlung über" or "eine fremde Zahlung über": one single payment; "jede" and "Zahlungen" stay thresholds
-  /(?<![\p{L}\p{N}_])eine (?:fremde )?Zahlung über $/iu,
-];
+const SINGLE_BEFORE: readonly RegExp[] = [/(?<![\p{N}.,])1 über $/u];
+
+/**
+ * One single payment in any of its forms, right before the amount: "eine", "einer", "die einzige" or "der
+ * einzigen", optionally "fremde" or "fremden", then "Zahlung", "Aufladung" or "Überweisung", then "über", "von"
+ * or "in Höhe von". The start of a word keeps "keine" out, and "jede" or a plural stay thresholds.
+ */
+const SINGLE_PAYMENT_BEFORE =
+  /(?<![\p{L}\p{N}_])(?:eine|einer|die einzige|der einzigen)(?: fremden?)? (?:Zahlung|Aufladung|Überweisung) (?:über|von|in Höhe von) $/iu;
+
+/**
+ * Right after the amount: " mit Bonus" or " mit dem Bonus". That is how goal files describe a tier of the
+ * product (`/pay/<n>/`), not an amount a customer paid, so `SINGLE_PAYMENT_BEFORE` does not count it. Only
+ * directly after the amount: "5 USD kam an, mit Bonus" still counts.
+ */
+const PRODUCT_TIER_AFTER = /^ mit (?:dem )?Bonus(?![\p{L}\p{N}_])/iu;
 const SINGLE_AFTER: readonly RegExp[] = [/^ \(1 (?:Adresse|Zahler|Wallet)\b/, /^ \(2 (?:Adressen|Zahler|Wallets)\b/];
 
 const SCANNED_DIRS: readonly { dir: string; recursive: boolean; name: RegExp }[] = [
@@ -170,6 +181,7 @@ function singlePayerAmount(text: string, index: number, length: number): boolean
   const sum = total(text, index, length);
   return (
     SINGLE_BEFORE.some((re) => re.test(head)) ||
+    (SINGLE_PAYMENT_BEFORE.test(head) && !PRODUCT_TIER_AFTER.test(tail)) ||
     SINGLE_AFTER.some((re) => re.test(tail)) ||
     (sum.total && !sum.counted)
   );
@@ -261,6 +273,25 @@ describe("no revenue of a single customer in the public repo", () => {
     expect(customerAmountLines("Kunde 1 bekommt den Bonus auf jede Zahlung über 5 USD.")).toEqual([]);
     expect(customerAmountLines("Kunde 1 sah keine Zahlungen über 5 USD.")).toEqual([]);
     expect(customerAmountLines("Keine Zahlung über 5 USD kam an.")).toEqual([]);
+  });
+
+  it("catches an amount of exactly one payment in other forms", () => {
+    expect(customerAmountLines("Bei uns kam nach einer fremden Zahlung über 3,21 USD nichts mehr.")).toEqual([1]);
+    expect(customerAmountLines("Es kam eine fremde Zahlung von 3,21 USD an.")).toEqual([1]);
+    expect(customerAmountLines("Es kam eine Aufladung über 3,21 USD an.")).toEqual([1]);
+    expect(customerAmountLines("Das war die einzige Zahlung über 3,21 USD.")).toEqual([1]);
+    expect(customerAmountLines("Wir sahen in der Woche nach der einzigen Überweisung in Höhe von 3,21 USD nichts mehr.")).toEqual([1]);
+    expect(customerAmountLines("Es kam eine Überweisung in Höhe von 3,21 USD an.")).toEqual([1]);
+    expect(customerAmountLines("Eine Aufladung von 5 USD kam an, mit Bonus.")).toEqual([1]);
+  });
+
+  it("lets thresholds, negations and a product tier with bonus through", () => {
+    expect(customerAmountLines("Bonus auf jede Aufladung über 5 USD")).toEqual([]);
+    expect(customerAmountLines("Es kam keine Überweisung von 5 USD.")).toEqual([]);
+    expect(customerAmountLines("Eine Aufladung von 5 USD mit Bonus zählt nie.")).toEqual([]);
+    expect(customerAmountLines("Es kam eine Aufladung über *.** USD an.")).toEqual([]);
+    expect(customerAmountLines("Wir zählten Aufladungen über 5 USD und Überweisungen ab 5 USD.")).toEqual([]);
+    expect(customerAmountLines("Die Stufe ist eine Aufladung von 5 USD mit dem Bonus.")).toEqual([]);
   });
 
   it("catches an amount of exactly one payment, payer or address without a customer pattern", () => {

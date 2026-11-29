@@ -1,7 +1,7 @@
 # Fehler Goal 18: Auch eine einzelne Zahlung in anderer Form fängt der Test
 
 ## Status
-PLANNED
+ACTIVE
 
 ## Active Objective
 `test/no-customer-revenue.test.ts` meldet seit fehler 16 eine einzelne Zahlung nur in der Form „eine (fremde) Zahlung über
@@ -73,25 +73,25 @@ nächsten Bericht nach `dev` kommt.
   Kein Betrag je Kunde und keine Uhrzeit einer Aufladung in Commit-Text, PR-Text, Kommentar oder Progress Log.
 
 ## Done Condition
-- [ ] `test/no-customer-revenue.test.ts` meldet einen Betrag hinter einer einzelnen Zahlung in jeder Form aus Entscheidung 1 und lässt
+- [x] `test/no-customer-revenue.test.ts` meldet einen Betrag hinter einer einzelnen Zahlung in jeder Form aus Entscheidung 1 und lässt
       Schwellen, Verneinungen und eine Stufe mit Bonus durch; die neuen Treffer waren vor der Änderung rot.
       MVP: Funktion, weil der Test heute vier bekannte Formen einer einzelnen Zahlung mit Betrag durchlässt.
       Prüfung: `PATH=/usr/bin:$PATH pnpm -s vitest run test/no-customer-revenue.test.ts` muss Exit-Code 0 haben.
       Prüfung: `f=test/no-customer-revenue.test.ts; for t in 'nach einer fremden Zahlung über 3,21 USD' 'eine fremde Zahlung von 3,21 USD' 'eine Aufladung über 3,21 USD' 'die einzige Zahlung über 3,21 USD' 'der einzigen Überweisung in Höhe von 3,21 USD' 'Eine Aufladung von 5 USD kam an, mit Bonus.'; do grep -F "$t" "$f" | grep -qF 'toEqual([1])' || echo "kein Treffer: $t"; done` muss nichts ausgeben.
       Prüfung: `f=test/no-customer-revenue.test.ts; for t in 'jede Aufladung über 5 USD' 'keine Überweisung von 5 USD' 'Eine Aufladung von 5 USD mit Bonus zählt nie.' 'eine Aufladung über *.** USD'; do grep -F "$t" "$f" | grep -qF 'toEqual([])' || echo "Treffer: $t"; done` muss nichts ausgeben.
       Prüfung: `grep -cE '^const (SINGLE_PAYMENT_BEFORE|PRODUCT_TIER_AFTER)\b' test/no-customer-revenue.test.ts` muss genau 2 ausgeben.
-- [ ] Der Scan über die echten Berichte bleibt grün, ohne dass kunden 19 sich ändert, und jede maskierte Stelle steht in `goals/RISIKEN.md`.
+- [x] Der Scan über die echten Berichte bleibt grün, ohne dass kunden 19 sich ändert, und jede maskierte Stelle steht in `goals/RISIKEN.md`.
       MVP: Funktion, weil eine Ausnahme für die Stufe mit Bonus sonst nur durch eine Änderung an einer eingefrorenen Datei grün würde.
       Prüfung: `PATH=/usr/bin:$PATH pnpm -s vitest run test/no-customer-revenue.test.ts -t 'finds no amount of a single customer in the reports about customers'` muss Exit-Code 0 haben.
       Prüfung: `git diff --name-only $(git merge-base origin/dev HEAD) HEAD -- goals/kunden/19-bringen-der-befehl-zum-update-und-die-stufe-1-usd-eine-zahlung.md | wc -l` muss 0 ausgeben.
       Prüfung: `git diff --numstat $(git merge-base origin/dev HEAD) HEAD -- docs/kunden docs/richtung goals/kunden | awk '$1!=$2' | wc -l` muss 0 ausgeben.
       Prüfung: `n=$(git diff --name-only $(git merge-base origin/dev HEAD) HEAD -- docs/kunden docs/richtung goals/kunden | wc -l); r=$(git diff --name-only $(git merge-base origin/dev HEAD) HEAD -- goals/RISIKEN.md | wc -l); [ "$n" -eq 0 ] || [ "$r" -eq 1 ] && echo stimmig || echo unstimmig` muss genau `stimmig` ausgeben.
-- [ ] Die Entscheidungen stehen in `goals/fehler/ANNAHMEN.md`, der Diff bleibt in den Pfaden dieses Goals, kein Test fällt weg.
+- [x] Die Entscheidungen stehen in `goals/fehler/ANNAHMEN.md`, der Diff bleibt in den Pfaden dieses Goals, kein Test fällt weg.
       MVP: Funktion, weil das nächste Glied wissen muss, warum „mit Bonus“ hinter dem Betrag keine einzelne Zahlung ist.
       Prüfung: `grep -cE '^- [0-9]{4}-[0-9]{2}-[0-9]{2}, fehler 18: ' goals/fehler/ANNAHMEN.md` muss mindestens 5 ausgeben.
       Prüfung: `git diff --name-only $(git merge-base origin/dev HEAD) HEAD | grep -vE '^(test/no-customer-revenue\.test\.ts|goals/fehler/.*|goals/RISIKEN\.md|goals/[a-z]+/ANNAHMEN\.md|goals/_vorschlaege/fehler-[0-9-]+\.md|docs/kunden/.*|docs/richtung/.*|goals/kunden/[0-9].*)$' | wc -l` muss 0 ausgeben.
       Prüfung: `git diff --diff-filter=D --name-only $(git merge-base origin/dev HEAD) HEAD -- test goals | wc -l` muss 0 ausgeben.
-- [ ] `check` ist grün.
+- [x] `check` ist grün.
       Prüfung: `PATH=/usr/bin:$PATH node scripts/check.mjs` muss Exit-Code 0 haben.
 - [ ] goal-verifier PASS (K und B)
 
@@ -121,6 +121,7 @@ nächsten Bericht nach `dev` kommt.
 - max Versuche pro Gap: 3
 
 ## Progress Log
+- 2026-11-29 Zyklus 1: Punkte 1, 2, 3 und 4 gebaut: `test/no-customer-revenue.test.ts` meldet über `SINGLE_PAYMENT_BEFORE` einen Betrag hinter „eine“, „einer“, „die einzige“ oder „der einzigen“, optional „fremde(n)“, mit „Zahlung“, „Aufladung“ oder „Überweisung“ und „über“, „von“ oder „in Höhe von“, außer direkt davor steht „ mit (dem) Bonus“ (`PRODUCT_TIER_AFTER`); der Eintrag „eine (fremde) Zahlung über“ ist aus `SINGLE_BEFORE` darin aufgegangen, sechs Zeilen in `goals/fehler/ANNAHMEN.md`. Rot gesehen mit einer Kopie des Tests, in der jede Erwartung `expect.soft` ist: mit den alten Regeln alle 7 neuen Treffer; ohne `PRODUCT_TIER_AFTER` die beiden Sätze mit Bonus und der Scan mit `goals/kunden/19-bringen-der-befehl-zum-update-und-die-stufe-1-usd-eine-zahlung.md:38`; mit „mit Bonus“ irgendwo im Rest „kam an, mit Bonus“; ohne Wortanfang die beiden Sätze mit „keine“; mit „jede“ als Artikel die drei Sätze mit „jede“; mit Mehrzahl und optionalem Artikel dazu die Sätze mit Mehrzahl; mit `*.**` als Betrag die maskierten Sätze. Mehrzahl allein bleibt grün, weil der Artikel sie fernhält. Echte Treffer nach dem Bau: keine, nichts maskiert, `goals/RISIKEN.md` unverändert; die Suche nach Formen aus Entscheidung 4 mit Betrag fand nur kunden 19 Zeile 40 (Stufe 1), kein Vorschlag. Die Prüfungen von fehler 14 und 16 ohne Netz geben vor und nach dem Bau dieselben Werte aus (nur 16 auf 18 Tests). Prüfbefehle: P1 vitest Exit 0 (18 von 18), nichts, nichts, 2; P2 vitest Exit 0 (1 von 18, 17 übersprungen), 0, 0, `stimmig`; P3 6, 0, 0; P4 `check` Exit 0 (3007 von 3007, 194 s).
 
 ## Blockers
 - keine
