@@ -4,3 +4,4 @@ Befund: Die Zeile `PAY 1` von `ops/usdc-bands.sh` zählt nur Anfragen auf `/pay/
 Beleg: `ops/usdc_bands.py:148` | `src/payments/pay.ts:512`
 Empfehlung: Eine weitere Zeile `PAY 5` im selben Format (402, 200, sonst), damit der Richtungs-Check sieht, ob fremde Runtimes überhaupt an die Kasse kommen, auch wenn sie den Pfad der Stufe 5 nehmen. Die Zeile `PAY 1` bleibt unverändert, weil kunden 18 und 19 sie prüfen.
 MVP: Funktion, weil sonst offen bleibt, ob eine Null bei `TOPUPS 1 USD` heißt, dass niemand an die Kasse kommt, oder dass er dort scheitert.
+Übernommen: Tech Lead, PRO-33157 Glied 3 (2026-11-29)

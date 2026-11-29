@@ -4,3 +4,4 @@ Befund: In der Shell von Claude Code auf dem code-host ist `grep` eine Funktion 
 Beleg: Progress Log von `goals/kunden/19-bringen-der-befehl-zum-update-und-die-stufe-1-usd-eine-zahlung.md`, Zyklus 2 | `goals/kunden/ANNAHMEN.md`, letzte Zeile kunden 19
 Empfehlung: Ein Absatz in `docs/loop-fallen.md`: Prüfbefehle mit `grep` in der Shell von Claude Code mit `/usr/bin/grep` oder `command grep` fahren; neue Goal-Dateien schreiben `/usr/bin/grep` in Prüfbefehle mit `$`, `\b` oder `\|`.
 MVP: Funktion, weil ein falsch gelesener Prüfbefehl eine Linse zu einem falschen Urteil bringt und einen Zyklus kostet.
+Übernommen: Tech Lead, PRO-33157 Glied 4 (2026-11-29)
