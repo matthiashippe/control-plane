@@ -88,3 +88,12 @@ woran man sich dabei stößt.
 - Linse B zieht bei Doku-Goals die Befehlsblöcke eines Abschnitts per awk heraus und hält sie gegen jede Zahl im Fließtext
   (`loop-constraints.md`, Grundregel 3). Fehlt der Befehl zu einer Zahl, ist das ein Gap „Regel“ mit Datei und Zeile. In
   `Commit:` schreibt B den Kopf vor dem eigenen Verdict-Commit, also samt dem Verdict-Commit von K.
+- Dieselben roten Zeilen kommen jeden Tag wieder, weil das Audit falsch liest (Reparaturen PR #423, #446, #473 und die zum Audit
+  2026-11-28): Es schneidet einen Befehl am ersten inneren Backtick ab, kürzt ein Leerzeichen am Ende der Ausgabe, zählt bei
+  `grep -c` über mehrere Dateien die Zeilen `<Datei>:0` als Abweichung, zählt Zeilen `soll-live-*:` auf stderr mit (nach
+  `goals/konto/ANNAHMEN.md` Zeile 381 zählen sie nicht), behält von einer langen Ausgabe nur die letzten Zeilen und folgt einer
+  Abgelöst-Kette nicht, wenn ein Glied selbst rot steht. Eine Abgelöst-Zeile wendet es nur an, wenn sie den alten Prüfbefehl
+  vollständig nennt (abgekürzt mit `…` wie `goals/kunden/ANNAHMEN.md` Zeilen 65 und 66 greift nicht) und, bei zwei Zeilen zum
+  selben Befehl, offenbar nur die erste (`goals/abrechnung/ANNAHMEN.md` Zeilen 182 und 183 nennen verschiedene Ausgaben). Deshalb
+  jede Zeile mit dem vollständigen Befehl aus der Goal-Datei nachfahren, stdout und stderr getrennt, mit `cat -A` vergleichen;
+  eine Abgelöst-Zeile neu zu fassen entscheidet der Tech Lead.
