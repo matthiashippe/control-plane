@@ -1,7 +1,7 @@
 # Fehler Goal 18: Auch eine einzelne Zahlung in anderer Form fängt der Test
 
 ## Status
-PLANNED
+ACTIVE
 
 ## Active Objective
 `test/no-customer-revenue.test.ts` meldet seit fehler 16 eine einzelne Zahlung nur in der Form „eine (fremde) Zahlung über
@@ -73,14 +73,14 @@ nächsten Bericht nach `dev` kommt.
   Kein Betrag je Kunde und keine Uhrzeit einer Aufladung in Commit-Text, PR-Text, Kommentar oder Progress Log.
 
 ## Done Condition
-- [ ] `test/no-customer-revenue.test.ts` meldet einen Betrag hinter einer einzelnen Zahlung in jeder Form aus Entscheidung 1 und lässt
+- [x] `test/no-customer-revenue.test.ts` meldet einen Betrag hinter einer einzelnen Zahlung in jeder Form aus Entscheidung 1 und lässt
       Schwellen, Verneinungen und eine Stufe mit Bonus durch; die neuen Treffer waren vor der Änderung rot.
       MVP: Funktion, weil der Test heute vier bekannte Formen einer einzelnen Zahlung mit Betrag durchlässt.
       Prüfung: `PATH=/usr/bin:$PATH pnpm -s vitest run test/no-customer-revenue.test.ts` muss Exit-Code 0 haben.
       Prüfung: `f=test/no-customer-revenue.test.ts; for t in 'nach einer fremden Zahlung über 3,21 USD' 'eine fremde Zahlung von 3,21 USD' 'eine Aufladung über 3,21 USD' 'die einzige Zahlung über 3,21 USD' 'der einzigen Überweisung in Höhe von 3,21 USD' 'Eine Aufladung von 5 USD kam an, mit Bonus.'; do grep -F "$t" "$f" | grep -qF 'toEqual([1])' || echo "kein Treffer: $t"; done` muss nichts ausgeben.
       Prüfung: `f=test/no-customer-revenue.test.ts; for t in 'jede Aufladung über 5 USD' 'keine Überweisung von 5 USD' 'Eine Aufladung von 5 USD mit Bonus zählt nie.' 'eine Aufladung über *.** USD'; do grep -F "$t" "$f" | grep -qF 'toEqual([])' || echo "Treffer: $t"; done` muss nichts ausgeben.
       Prüfung: `grep -cE '^const (SINGLE_PAYMENT_BEFORE|PRODUCT_TIER_AFTER)\b' test/no-customer-revenue.test.ts` muss genau 2 ausgeben.
-- [ ] Der Scan über die echten Berichte bleibt grün, ohne dass kunden 19 sich ändert, und jede maskierte Stelle steht in `goals/RISIKEN.md`.
+- [x] Der Scan über die echten Berichte bleibt grün, ohne dass kunden 19 sich ändert, und jede maskierte Stelle steht in `goals/RISIKEN.md`.
       MVP: Funktion, weil eine Ausnahme für die Stufe mit Bonus sonst nur durch eine Änderung an einer eingefrorenen Datei grün würde.
       Prüfung: `PATH=/usr/bin:$PATH pnpm -s vitest run test/no-customer-revenue.test.ts -t 'finds no amount of a single customer in the reports about customers'` muss Exit-Code 0 haben.
       Prüfung: `git diff --name-only $(git merge-base origin/dev HEAD) HEAD -- goals/kunden/19-bringen-der-befehl-zum-update-und-die-stufe-1-usd-eine-zahlung.md | wc -l` muss 0 ausgeben.
@@ -91,8 +91,21 @@ nächsten Bericht nach `dev` kommt.
       Prüfung: `grep -cE '^- [0-9]{4}-[0-9]{2}-[0-9]{2}, fehler 18: ' goals/fehler/ANNAHMEN.md` muss mindestens 5 ausgeben.
       Prüfung: `git diff --name-only $(git merge-base origin/dev HEAD) HEAD | grep -vE '^(test/no-customer-revenue\.test\.ts|goals/fehler/.*|goals/RISIKEN\.md|goals/[a-z]+/ANNAHMEN\.md|goals/_vorschlaege/fehler-[0-9-]+\.md|docs/kunden/.*|docs/richtung/.*|goals/kunden/[0-9].*)$' | wc -l` muss 0 ausgeben.
       Prüfung: `git diff --diff-filter=D --name-only $(git merge-base origin/dev HEAD) HEAD -- test goals | wc -l` muss 0 ausgeben.
-- [ ] `check` ist grün.
+- [x] `check` ist grün.
       Prüfung: `PATH=/usr/bin:$PATH node scripts/check.mjs` muss Exit-Code 0 haben.
+- [x] Ein Betrag in Markdown-Hervorhebung direkt um den Betrag (`**…**`, `__…__`, Backticks) zählt wie derselbe Betrag ohne
+      Hervorhebung, mit und ohne Kundenmuster; die Ausnahme hinter einem benannten Test (`.test.ts` (…)) und die Maske `*.**` bleiben,
+      die neuen Treffer waren vor der Änderung rot (Kritik Tech Lead, 2026-11-29).
+      MVP: Funktion, weil `AMOUNT` heute keinen Betrag direkt hinter `*` erkennt und Backticks vor dem Betrag jedes `… über $` brechen:
+      „Kunde 2 zahlte **20 USD**.“ und „Es kam eine Aufladung über **3,21 USD** an.“ gaben in einer Kopie des Tests am Kopf `d14463a`
+      je `[]` aus, und die Berichte unter `docs/kunden/` und `goals/kunden/` setzen Beträge fett und in Backticks. Eine Kopie, die nur
+      die Zeichen direkt um den Betrag entfernt, meldete im Scan über die echten Dateien nichts; wer alle Backticks des Absatzes
+      entfernt, bricht die Ausnahme hinter `.test.ts` und trifft `goals/kunden/05-warum-kunde-1-nach-unserer-402-nicht-auflaedt.md:124`.
+      Prüfung: `PATH=/usr/bin:$PATH pnpm -s vitest run test/no-customer-revenue.test.ts` muss Exit-Code 0 haben.
+      Prüfung: `f=test/no-customer-revenue.test.ts; for t in 'Kunde 2 zahlte **20 USD**.' 'Kunde 4 gab __7 USD__ aus.' 'Es kam eine Aufladung über **3,21 USD** an.'; do grep -F "$t" "$f" | grep -qF 'toEqual([1])' || echo "kein Treffer: $t"; done` muss nichts ausgeben.
+      Prüfung: `grep -P 'Es kam eine Aufladung über \x603,21 USD\x60 an\.' test/no-customer-revenue.test.ts | grep -cF 'toEqual([1])'` muss genau 1 ausgeben.
+      Prüfung: `grep -F 'Bonus auf jede Aufladung über **5 USD**' test/no-customer-revenue.test.ts | grep -cF 'toEqual([])'` muss genau 1 ausgeben.
+      Prüfung: `PATH=/usr/bin:$PATH pnpm -s vitest run test/no-customer-revenue.test.ts -t 'finds no amount of a single customer in the reports about customers'` muss Exit-Code 0 haben.
 - [ ] goal-verifier PASS (K und B)
 
 ## Acceptance Criteria
@@ -121,6 +134,9 @@ nächsten Bericht nach `dev` kommt.
 - max Versuche pro Gap: 3
 
 ## Progress Log
+- 2026-11-29 Zyklus 1: Punkte 1, 2, 3 und 4 gebaut: `test/no-customer-revenue.test.ts` meldet über `SINGLE_PAYMENT_BEFORE` einen Betrag hinter „eine“, „einer“, „die einzige“ oder „der einzigen“, optional „fremde(n)“, mit „Zahlung“, „Aufladung“ oder „Überweisung“ und „über“, „von“ oder „in Höhe von“, außer direkt davor steht „ mit (dem) Bonus“ (`PRODUCT_TIER_AFTER`); der Eintrag „eine (fremde) Zahlung über“ ist aus `SINGLE_BEFORE` darin aufgegangen, sechs Zeilen in `goals/fehler/ANNAHMEN.md`. Rot gesehen mit einer Kopie des Tests, in der jede Erwartung `expect.soft` ist: mit den alten Regeln alle 7 neuen Treffer; ohne `PRODUCT_TIER_AFTER` die beiden Sätze mit Bonus und der Scan mit `goals/kunden/19-bringen-der-befehl-zum-update-und-die-stufe-1-usd-eine-zahlung.md:38`; mit „mit Bonus“ irgendwo im Rest „kam an, mit Bonus“; ohne Wortanfang die beiden Sätze mit „keine“; mit „jede“ als Artikel die drei Sätze mit „jede“; mit Mehrzahl und optionalem Artikel dazu die Sätze mit Mehrzahl; mit `*.**` als Betrag die maskierten Sätze. Mehrzahl allein bleibt grün, weil der Artikel sie fernhält. Echte Treffer nach dem Bau: keine, nichts maskiert, `goals/RISIKEN.md` unverändert; die Suche nach Formen aus Entscheidung 4 mit Betrag fand nur kunden 19 Zeile 40 (Stufe 1), kein Vorschlag. Die Prüfungen von fehler 14 und 16 ohne Netz geben vor und nach dem Bau dieselben Werte aus (nur 16 auf 18 Tests). Prüfbefehle: P1 vitest Exit 0 (18 von 18), nichts, nichts, 2; P2 vitest Exit 0 (1 von 18, 17 übersprungen), 0, 0, `stimmig`; P3 6, 0, 0; P4 `check` Exit 0 (3007 von 3007, 194 s).
+- 2026-11-29 Zyklus 2: Abschluss gemeldet, Punkte 1, 2, 3 und 4, `dev` war schon im Branch (kein neuer Commit). Prüfbefehle am Kopf `4c168f3`: P1 vitest Exit 0 (18 von 18), nichts, nichts, 2; P2 vitest Exit 0 (1 von 18, 17 übersprungen), 0, 0, `stimmig`; P3 6, 0, 0; P4 `check` Exit 0 (3007 von 3007, 183 s); am PR Job `check` grün, Job `e2e` lief beim Abschluss noch und ist hier nicht nötig, weil der Diff nur `test/no-customer-revenue.test.ts` und `goals/` berührt.
+- 2026-11-29 Zyklus 3: Punkt 5 gebaut: `unemphasized` in `test/no-customer-revenue.test.ts` entfernt vor dem Scan nur `**`, `__`, `*`, `_` oder Backticks direkt um einen Betrag (um die Zahl allein oder um Zahl und Einheit), zwei neue `it` mit 8 Treffern und 4 Sätzen ohne Treffer, eine Zeile in `goals/fehler/ANNAHMEN.md`. Rot gesehen mit einer Kopie des Tests, in der jede Erwartung `expect.soft` ist: ohne `unemphasized` 7 der 8 neuen Treffer (grün schon vorher `Kunde 4 gab` mit Backticks, weil ein Backtick `AMOUNT` nicht stört); mit dem Entfernen aller Backticks des Absatzes beide Sätze mit benanntem Test und der Scan über die echten Dateien. Echte Treffer nach dem Bau: keine, nichts maskiert. Punkt 3 ist wieder offen: Seit dem Kritik-Commit `27491a6` steht `goals/_vorschlaege/fehler-kritik-2026-11-29-1.md` im Diff, und die zweite Prüfung erlaubt nur `goals/_vorschlaege/fehler-[0-9-]+\.md`, Frage an den Tech Lead auf dem Topic. Die Prüfungen von fehler 14 und 16 ohne Netz geben dieselben Werte aus (nur 18 auf 20 Tests). Prüfbefehle: P1 vitest Exit 0 (20 von 20), nichts, nichts, 2; P2 vitest Exit 0, 0, 0, `stimmig`; P3 7, 1 (die Vorschlagsdatei), 0; P4 `check` Exit 0 (3009 von 3009, 202 s); P5 vitest Exit 0, nichts, 1, 1, vitest Exit 0.
 
 ## Blockers
 - keine
