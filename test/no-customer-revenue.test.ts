@@ -12,6 +12,7 @@
  * through the context directly around the amount; there is no exception for a file or a line. One single
  * payment ("eine Zahlung über", "einer Aufladung von", "der einzigen Überweisung in Höhe von") and a total
  * without a count of three or more payers count even when the paragraph names no customer.
+ * Markdown emphasis right around an amount (bold, italics, backticks) does not hide it.
  * The failure names file and line, never the amount.
  */
 import { describe, expect, it } from "vitest";
@@ -39,6 +40,17 @@ const CUSTOMER_PATTERNS: readonly RegExp[] = [
 
 /** An amount: whole or with decimals, in USD or USDC. `*.** USD` does not match. */
 const AMOUNT = /(?<![\w.,*])[0-9]+(?:[.,][0-9]+)? ?(?:USD|USDC)\b/g;
+
+/**
+ * Markdown emphasis right around an amount (`**…**`, `__…__`, `*…*`, `_…_` or backticks), around the number
+ * alone or around number and unit. `unemphasized` drops exactly these markers, so the amount counts as if it
+ * were plain text; backticks elsewhere in the paragraph (as around a named test) stay untouched.
+ */
+const EMPHASIS_AROUND_AMOUNT = /(\*\*|__|`|\*|_)([0-9]+(?:[.,][0-9]+)?)(?:\1( ?(?:USD|USDC)\b)|( ?(?:USD|USDC))\1)/g;
+const unemphasized = (text: string) =>
+  text.replace(EMPHASIS_AROUND_AMOUNT, (_m, _marker, number: string, afterNumber?: string, afterUnit?: string) =>
+    number + (afterNumber ?? afterUnit ?? ""),
+  );
 
 /**
  * A paragraph that names an address from the documentation ranges of RFC 5737 describes a fixture, and
@@ -191,13 +203,13 @@ function singlePayerAmount(text: string, index: number, length: number): boolean
 function customerAmountLines(content: string): number[] {
   const hits: number[] = [];
   for (const unit of paragraphs(content)) {
-    if (FIXTURE_ADDRESS.test(unit.text)) continue;
-    const customer = CUSTOMER_PATTERNS.some((re) => re.test(unit.text));
-    const amounts = [...unit.text.matchAll(AMOUNT)];
+    const text = unemphasized(unit.text);
+    if (FIXTURE_ADDRESS.test(text)) continue;
+    const customer = CUSTOMER_PATTERNS.some((re) => re.test(text));
+    const amounts = [...text.matchAll(AMOUNT)];
     const leaks = amounts.some(
       (m) =>
-        singlePayerAmount(unit.text, m.index, m[0].length) ||
-        (customer && !allowedAmount(unit.text, m.index, m[0].length)),
+        singlePayerAmount(text, m.index, m[0].length) || (customer && !allowedAmount(text, m.index, m[0].length)),
     );
     if (leaks) hits.push(unit.line);
   }
@@ -327,6 +339,24 @@ describe("no revenue of a single customer in the public repo", () => {
     expect(customerAmountLines("Fixture: Kunde 1 ruft von `198.51.100.7` und hat 5.43 USD ausgegeben.")).toEqual([]);
     expect(customerAmountLines("Kunde 1 ohne Geld; neuer Test `test/x.test.ts` (sechs Läufe von 3,21 USD auf 0).")).toEqual([]);
     expect(customerAmountLines("Kunde 1 ohne Geld; Test `test/x.test.ts`, dann gab Kunde 1 3,21 USD aus.")).toEqual([1]);
+  });
+
+  it("catches an amount in Markdown emphasis right around it", () => {
+    expect(customerAmountLines("Kunde 2 zahlte **20 USD**.")).toEqual([1]);
+    expect(customerAmountLines("Kunde 4 gab __7 USD__ aus.")).toEqual([1]);
+    expect(customerAmountLines("Kunde 4 gab `7 USD` aus.")).toEqual([1]);
+    expect(customerAmountLines("Kunde 2 zahlte **20** USD.")).toEqual([1]);
+    expect(customerAmountLines("Kunde 9 gab *12,34 USD* aus.")).toEqual([1]);
+    expect(customerAmountLines("Es kam eine Aufladung über **3,21 USD** an.")).toEqual([1]);
+    expect(customerAmountLines("Es kam eine Aufladung über `3,21 USD` an.")).toEqual([1]);
+    expect(customerAmountLines("| Fremde Zahlungen | 1 über **4,56 USD** |")).toEqual([1]);
+  });
+
+  it("keeps thresholds, named tests and masks in Markdown emphasis without a hit", () => {
+    expect(customerAmountLines("Bonus auf jede Aufladung über **5 USD**")).toEqual([]);
+    expect(customerAmountLines("Kunde 1 ohne Geld; neuer Test `test/x.test.ts` (sechs Läufe von `3,21 USD` auf 0).")).toEqual([]);
+    expect(customerAmountLines("Es kam eine Aufladung über ***.** USD** an.")).toEqual([]);
+    expect(customerAmountLines("Kunde 2 zahlte `*.** USD`.")).toEqual([]);
   });
 
   it("lets masked amounts through", () => {
