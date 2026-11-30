@@ -35,7 +35,9 @@ Topics mit Prio 1 bis 3, deshalb steht die ganze Kette in diesen drei Stufen.
 ## Abschlusskriterium
 
 In einer Woche zahlen drei fremde Automatons: Drei Adressen, die nicht uns gehören (`src/bounties/ours.ts`), haben innerhalb von
-sieben Tagen je mindestens eine bezahlte Ledger-Zeile in der Produktion (Inferenz oder Sandbox-Abrechnung, ohne `oursClause`). Ob
+sieben Tagen je mindestens eine bezahlte Ledger-Zeile in der Produktion (Inferenz oder Sandbox-Abrechnung, ohne `oursClause`).
+Bezahlt heißt aus eigenem Geld: Die Adresse hat vorher über x402 aufgeladen oder per Karte gekauft; Zeilen aus der Startgutschrift
+oder einer anderen Gutschrift zählen nicht (Matthias 30.11.2026, PRO-32167). Ob
 dieselben Kunden in einer späteren Woche wiederkommen, zählt nicht (Matthias 27.11.2026: „retention ist uns egal“). Gegen diese Zahl
 urteilt der Kurs-Check.
 
