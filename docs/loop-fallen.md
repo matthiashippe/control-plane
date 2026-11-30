@@ -88,3 +88,15 @@ woran man sich dabei stößt.
 - Linse B zieht bei Doku-Goals die Befehlsblöcke eines Abschnitts per awk heraus und hält sie gegen jede Zahl im Fließtext
   (`loop-constraints.md`, Grundregel 3). Fehlt der Befehl zu einer Zahl, ist das ein Gap „Regel“ mit Datei und Zeile. In
   `Commit:` schreibt B den Kopf vor dem eigenen Verdict-Commit, also samt dem Verdict-Commit von K.
+- Dieselben roten Zeilen kommen jeden Tag wieder, weil das Audit falsch liest (Reparaturen PR #423, #446, #473 und die zum Audit
+  2026-11-28): Es schneidet einen Befehl am ersten inneren Backtick ab, kürzt ein Leerzeichen am Ende der Ausgabe, zählt bei
+  `grep -c` über mehrere Dateien die Zeilen `<Datei>:0` als Abweichung, zählt Zeilen `soll-live-*:` auf stderr mit (nach
+  `goals/konto/ANNAHMEN.md` Zeile 381 zählen sie nicht) und behält von einer langen Ausgabe nur die letzten Zeilen. Steht deshalb
+  ein Glied einer Abgelöst-Kette rot, bleibt nach der Regel auch die abgelöste Zeile rot; die Ursache ist dann die gekürzte
+  Ausgabe des Glieds. Deshalb jede Zeile mit dem vollständigen Befehl aus der Goal-Datei nachfahren, stdout und stderr getrennt,
+  mit `cat -A` vergleichen.
+- Eine Abgelöst-Zeile greift nur in der Form der Audit-Regel (Skill `loop-nachtlaeufe`, Loop-Audit): `<topic> <NN> Punkt <n> durch
+  <topic2> <MM> Punkt <m>, Ausgabe dann genau <Ausgabe>`. Der alte Befehl läuft weiter, und die Ausgabe ist seine. Nennt eine Zeile
+  statt des Punkts einen neuen Befehl und dessen Ausgabe (fehler 14 und kunden 17: `goals/abrechnung/ANNAHMEN.md` Zeilen 182,
+  183 und 206, `goals/kunden/ANNAHMEN.md` Zeilen 65, 66 und 79), wertet das Audit die Zeile zu Recht ROT, weil der alte Befehl
+  diese Ausgabe nie liefert. Das ist kein Lesefehler; eine solche Zeile neu zu fassen entscheidet der Tech Lead.
