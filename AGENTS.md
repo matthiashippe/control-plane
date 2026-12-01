@@ -37,3 +37,13 @@ Prüfungen, und wer sie lokal braucht, setzt einen eigenen kleinen Proxy davor, 
   und 30.09.2026 kam ein STOPP mitten im Lauf, und beide Male lief die Außenwirkung trotzdem.
 - Texte mit Backticks (Commit, PR, Kommentar) nur über ein gequotetes Heredoc (`<<'EOF'`) oder eine Datei übergeben: In einem
   ungequoteten Heredoc führt die Shell einen Befehl in Backticks wie `ops/deploy.sh` aus.
+
+## Kit zuerst
+
+Seit 01.12.2026, gilt in allen Repos: Jedes Design und jede Fläche setzt sich aus dem Kit dieses Projekts zusammen, im besten Fall zu 90 %. Vor jedem Design laufen drei Schritte:
+
+1. Gibt es im Kit schon etwas Ähnliches? Dann wird es genommen.
+2. Wenn nicht: Lohnt sich ein neuer Baustein, oder kommt das Design mit den vorhandenen Bausteinen aus? Beides ist gleich gültig. Das Kit wächst, wo ein Baustein mehrfach trägt, und bleibt überschaubar, damit sich Bauende und Nutzer überall zurechtfinden.
+3. Ein neuer Baustein kommt zuerst ins Kit, dann auf die Fläche. Eigenes Layout direkt auf einer Fläche gibt es nicht.
+
+Das SOLL, das Ticket oder der PR nennt je Element außerhalb des Kits die Wahl in einer Zeile (Kit genommen, Kit erweitert mit Grund, Design an den Bestand angepasst). Matthias: „Beide Optionen sind absolut valide. […] Genau diese Schritte müssen bei jedem Design erfolgen.“
