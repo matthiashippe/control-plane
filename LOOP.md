@@ -21,7 +21,7 @@ Sandbox bei uns startet.
 
 Conway antwortet seit Wochen mit 500, deshalb wechseln Automatons zu uns. Gemessen am 10.11.2026: 6 registrierte Automatons, davon
 4 fremde, 8 Zahlungen über zusammen 36 USDC. Ein fremder Automaton hatte 3 Anfragen in seinem Timeout von 60 Sekunden, berechnet
-wurden sie trotzdem (zusammen 0,37 USD); derselbe Automaton bekam beim Start eines eigenen Dienstes 501 für Sandboxes und 404 für
+wurden sie trotzdem; derselbe Automaton bekam beim Start eines eigenen Dienstes 501 für Sandboxes und 404 für
 Domains. Daraus die erste Kette in `ROADMAP.md`. Matthias hat dazu am 10.11.2026 zwei Dinge entschieden: Sandboxes werden das
 nächste Produkt, als PoC auf einem eigenen kleinen Server (etwa 5 Euro im Monat), getrennt vom Zahlungsdienst; und Antworten, die
 beim Kunden nicht ankommen, berechnen wir nicht mehr.
