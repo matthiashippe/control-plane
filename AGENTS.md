@@ -47,3 +47,19 @@ Seit 01.12.2026, gilt in allen Repos: Jedes Design und jede Fläche setzt sich a
 3. Ein neuer Baustein kommt zuerst ins Kit, dann auf die Fläche. Eigenes Layout direkt auf einer Fläche gibt es nicht.
 
 Das SOLL, das Ticket oder der PR nennt je Element außerhalb des Kits die Wahl in einer Zeile (Kit genommen, Kit erweitert mit Grund, Design an den Bestand angepasst). Matthias: „Beide Optionen sind absolut valide. […] Genau diese Schritte müssen bei jedem Design erfolgen.“
+
+## UX-Maximen
+
+Jede Fläche folgt neun Maximen (Standing Rule von Matthias, 03.12.2026, gilt in allen Repos); ein Verstoß ist in Review und Abnahme ein Befund.
+
+1. Erfolg bestätigt ein Häkchen mit kurzem Puls; der Knopf springt nach dem Speichern nicht hart auf „Gespeichert“.
+2. Details öffnen sich, indem dasselbe Element aufgeht (Shared Layout), statt dass ein unverbundener neuer Block erscheint.
+3. Icons wechseln nie hart, sondern blenden mit Scale und Blur ineinander über.
+4. Listen stoppen am Ende nicht hart, sondern ziehen leicht über die Grenze und federn zurück; das Plattformverhalten wird nie abgeschaltet (`bounces={false}`, `overScrollMode="never"`, `overscroll-behavior: none`), außer wo Ziehen eine eigene Geste ist.
+5. Bilder und Inhalte erscheinen über eine Maske, nicht nur mit einem einfachen Fade.
+6. Ist ein Dialog oder Sheet offen, tritt der Hintergrund zurück (abdunkeln, weichzeichnen), damit nichts um Aufmerksamkeit konkurriert.
+7. Fitts's Law: Große, nahe Ziele trifft man schneller. Ein Hinweis schließt mit einem großen Knopf „Verstanden“ im Blickfeld, nicht mit einem kleinen X in der Ecke; Touchziele mindestens 44 pt.
+8. Hick's Law: Weniger Auswahl führt zu schnelleren Entscheidungen. Ein Menü zeigt nur, was jetzt zählt, im Beispiel drei Einträge (Teilen, Exportieren, Löschen) statt acht.
+9. Doherty Threshold: Jede Eingabe zeigt in unter 400 ms eine Reaktion. Ein Like zählt sofort hoch, statt auf den Server zu warten; scheitert der Server, springt der Zustand zurück und ein Hinweis sagt es.
+
+Bewegung folgt der Systemeinstellung „Bewegung reduzieren“ (`prefers-reduced-motion`, in React Native `useReducedMotion`) und fällt dann auf eine schlichte Überblendung zurück, die Information bleibt. Sie kommt aus dem Kit (Knopf mit Erfolgszustand, Sheet mit abgedunkeltem Hintergrund), nach „Kit zuerst“. Ein SOLL zeigt die Zustände, zwischen denen sich etwas bewegt (Knopf vor und nach dem Speichern, Karte zu und offen). Bestand wird nicht auf Zuruf umgebaut; wer eine Fläche ohnehin anfasst, zieht sie nach. Matthias: „bitte als standing rules maximine in allen brains und produkten notieren“.
